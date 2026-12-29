@@ -1,0 +1,4 @@
+interface:
+  display_name: "Crewgo"
+  short_description: "Clarify goals, divide work and verify the combined result"
+  default_prompt: "Use $crewgo to resolve any ambiguity in my goal, map the work and agree on a team with me before delegating and verifying the result."
