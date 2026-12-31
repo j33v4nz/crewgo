@@ -39,6 +39,12 @@ A possible plan is one lead and one tester. The lead fixes the reservation logic
 
 Headcount excludes the lead. Actual delegation requires host support and may increase usage. Without delegation tools, Crewgo can prepare assignments or work solo.
 
+## What happens when a plan changes?
+
+If an upstream data format changes, Crewgo sets aside the checks that used the old format. An available tester can prepare new cases while the original writer corrects the export. A timed-out writer keeps ownership until the lead can establish whether it stopped. For consequential changes the lead asks an authorized independent reviewer to test the strongest counterexample before sign-off.
+
+Crewgo checks what each worker can actually access. A reviewer with only sample rows can verify a formula. Verifying yesterday’s live dashboard still requires someone with approved access to the underlying data.
+
 ## Example brief
 
 > $crewgo Build a booking app with a timezone-aware calendar, a reservation API and end-to-end tests. Use hierarchy 3. Wait for my approval of the brief.
@@ -75,13 +81,32 @@ For another Agent Skills host, copy [the crewgo directory](skills/crewgo/) into 
 
 For a linked checkout, review incoming changes and use `git pull --ff-only` to update. Restart the agent session after updating.
 
+## Optional tools
+
+The core workflow uses Markdown. The two local helpers need Python 3.10 or later and use the standard library. They run only when invoked. Run from your project root using the installed script paths.
+
+- [Compare plans](skills/crewgo/references/estimates.md) estimates elapsed minutes and model usage from inputs you supply. Missing rates produce an unknown cost. The calculator cannot see your account or enforce a spending cap.
+- [Project memory](skills/crewgo/scripts/lessons.py) requires Git and macOS or Linux. It keeps an append-only local history of verified lessons. A failed replay deactivates the affected lesson.
+
 ## What improves over time
 
 Crewgo uses corrections immediately. For example, if two workers interpreted “active user” differently, the lead settles the definition and reruns the comparison. A future assignment can include that definition check up front.
 
 For optional project memory, add `/.crewgo/` to your local Git exclude file and tell the lead “Enable Crewgo project memory here” in each session where you want it. Only verified, reusable lessons go into `.crewgo/lessons.jsonl`. Inspect or remove that file to review or reset memory. Lessons cannot authorize actions. There is no background training or shared telemetry.
 
-[Behavior checks](tests/behavior.md) · [Historical evaluation](RESEARCH.md)
+From a linked Codex installation, inspect active lessons and the counts of helpful and neutral replays with this command in the project root.
+
+```sh
+python3 ~/.agents/skills/crewgo/scripts/lessons.py list
+```
+
+Counts describe recorded replays only. The helper refuses tracked, unignored, linked or malformed storage. You control what is recorded. Keep sensitive content out of lesson text.
+
+## Evidence and limitations
+
+[Replay the benchmark](benchmarks/README.md) · [Behavior checks](tests/behavior.md) · [Historical evaluation](RESEARCH.md)
+
+In a first work sample, solo, ordinary delegation and Crewgo each passed all ten checks on two small functions. We found no correctness advantage for those jobs. Choose solo for work that simple. The installer and helper tests run on macOS and Linux. Host selection, live interruption handling and actual usage costs depend on the host and require separate evaluation.
 
 ## Interruptions
 

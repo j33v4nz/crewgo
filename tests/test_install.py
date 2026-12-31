@@ -50,6 +50,9 @@ class Installer(unittest.TestCase):
             self.assertTrue(link.samefile(project))
             self.assertTrue((link / "SKILL.md").is_file())
             self.assertTrue((link / "agents/openai.yaml").is_file())
+            for tool in ("estimate", "lessons"):
+                self.assertTrue((link / "scripts" / (tool + ".py")).is_file())
+            self.assertTrue((link / "references/estimates.md").is_file())
 
     def test_codex_only(self):
         self.assertEqual(self.install("codex"), 0)

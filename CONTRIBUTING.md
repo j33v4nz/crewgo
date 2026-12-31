@@ -12,10 +12,10 @@ Edit [SKILL.md](skills/crewgo/SKILL.md) for behavior or [install.sh](install.sh)
 
 ```sh
 sh -n install.sh
-python3 tests/test_install.py -v
+python3 -m unittest discover -s tests -v
 ```
 
-The installer tests use temporary home directories. They do not evaluate model behavior.
+Installer and helper tests use temporary homes, local Git repositories and synthetic inputs. They cannot establish model behavior. For execution comparisons, use the [benchmark protocol](benchmarks/README.md) and preserve failures.
 
 For a skill change, run the relevant [behavior checks](tests/behavior.md) and try this prompt in a fresh session.
 
