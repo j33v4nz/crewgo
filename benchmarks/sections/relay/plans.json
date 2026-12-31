@@ -1,0 +1,12 @@
+{
+  "solo": {"slots": 1, "steps": {
+    "clean_verify": {"owner":"lead","minutes":17,"input":2800,"output":900}
+  }},
+  "team": {"slots": 1, "steps": {
+    "brief": {"owner":"lead","minutes":2,"input":400,"output":100},
+    "reconcile": {"owner":"A","minutes":7,"input":1000,"output":500,"after":["brief"]},
+    "metadata": {"owner":"B","minutes":6,"input":900,"output":400,"after":["brief"]},
+    "control": {"owner":"lead","minutes":3,"input":200,"output":100,"after":["brief"]},
+    "integrate": {"owner":"lead","minutes":2,"input":400,"output":200,"after":["reconcile","metadata","control"]}
+  }}
+}

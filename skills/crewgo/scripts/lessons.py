@@ -1,4 +1,5 @@
 """Opt-in project memory. Run from the Git root on macOS or Linux."""
+import argparse
 import fcntl
 import json
 import os
@@ -38,10 +39,11 @@ def summarize(records):
             active.pop(key, None)
         elif key in active:
             active[key][outcome] += 1
+            active[key] = active.pop(key)
     return active
 
 
-def run(write):
+def run(write, limit=None):
     if Path(git("rev-parse", "--show-toplevel")) != Path.cwd():
         raise ValueError("run at the project root")
     if FILE.parent.is_symlink() or FILE.is_symlink() or git("ls-files", "--", str(FILE)):
@@ -78,13 +80,18 @@ def run(write):
                 raise ValueError("memory full")
             stream.write(line)
             return "recorded"
-        return list(active.values())
+        rows = list(active.values())
+        return rows if limit is None else rows[-limit:][::-1]
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] not in (["list"], ["record"]):
-        sys.exit("usage: lessons.py list | record < event.json")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=["list", "record"])
+    parser.add_argument("--limit", type=int, help="list the N most recently used lessons first")
+    args = parser.parse_args()
+    if args.limit is not None and (args.action != "list" or args.limit < 1):
+        parser.error("--limit requires list and a positive integer")
     try:
-        print(json.dumps(run(sys.argv[1] == "record")))
+        print(json.dumps(run(args.action == "record", args.limit)))
     except (OSError, ValueError, subprocess.CalledProcessError, RecursionError) as error:
         sys.exit("Memory unavailable: " + str(error))

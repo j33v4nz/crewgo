@@ -1,0 +1,42 @@
+{
+  "solo": {
+    "minutes": 17,
+    "tokens": 3700,
+    "model_cost": null,
+    "workers": 0,
+    "schedule": {
+      "clean_verify": [
+        0,
+        17
+      ]
+    }
+  },
+  "team": {
+    "minutes": 17,
+    "tokens": 4200,
+    "model_cost": null,
+    "workers": 2,
+    "schedule": {
+      "brief": [
+        0,
+        2
+      ],
+      "control": [
+        2,
+        5
+      ],
+      "reconcile": [
+        2,
+        9
+      ],
+      "metadata": [
+        9,
+        15
+      ],
+      "integrate": [
+        15,
+        17
+      ]
+    }
+  }
+}

@@ -1,4 +1,6 @@
 """Compare alternative plans using declared inputs. No network or persisted data."""
+from collections import defaultdict
+from heapq import heappop, heappush
 import json
 import math
 import sys
@@ -19,11 +21,16 @@ def estimate(plan):
         raise ValueError("steps must be a nonempty mapping")
     tokens = 0
     cost = 0
-    pending = dict(steps)
+    followers = defaultdict(list)
+    remaining = {}
+    order = {name: i for i, name in enumerate(steps)}
     for name, step in steps.items():
         deps = step.get("after", [])
         if not isinstance(deps, list) or any(dep not in steps for dep in deps):
             raise ValueError("unknown dependency")
+        remaining[name] = len(deps)
+        for dep in deps:
+            followers[dep].append(name)
         if not isinstance(step["owner"], str) or not step["owner"].strip():
             raise ValueError("missing owner")
         number(step["minutes"])
@@ -39,28 +46,51 @@ def estimate(plan):
                 cost = None
             elif cost is not None and count:
                 cost += count * number(rate) / 1_000_000
-    done, running, schedule = set(), {}, {}
+    # Only revisit a step when its last dependency or its owner becomes free.
+    waiting = defaultdict(list)
+    available, running, schedule, busy = [], [], {}, set()
+
+    def offer(owner):
+        if owner != "lead" and owner not in busy and waiting[owner]:
+            heappush(available, (waiting[owner][0][0], owner))
+
+    def ready(name):
+        owner = steps[name]["owner"]
+        heappush(waiting[owner], (order[name], name))
+        if waiting[owner][0][1] == name:
+            offer(owner)
+
+    def start(owner):
+        index, name = heappop(waiting[owner])
+        finish = now + steps[name]["minutes"]
+        schedule[name] = [now, finish]
+        busy.add(owner)
+        heappush(running, (finish, index, name))
+
+    for name in steps:
+        if remaining[name] == 0:
+            ready(name)
     now = 0
-    while pending or running:
-        busy = set(running)
-        for name, step in list(pending.items()):
-            owner = step["owner"]
-            if owner in busy or not done.issuperset(step.get("after", [])):
-                continue
-            if owner != "lead" and len(busy - {"lead"}) >= slots:
-                continue
-            finish = now + step["minutes"]
-            running[owner] = (name, finish)
-            busy.add(owner)
-            schedule[name] = [now, finish]
-            del pending[name]
+    while len(schedule) < len(steps) or running:
+        if waiting["lead"] and "lead" not in busy:
+            start("lead")
+        while available and len(busy) - ("lead" in busy) < slots:
+            index, owner = heappop(available)
+            # Earlier steps may have become ready since this entry was queued.
+            if owner not in busy and waiting[owner] and waiting[owner][0][0] == index:
+                start(owner)
         if not running:
             raise ValueError("dependency cycle")
-        now = min(end for _, end in running.values())
-        for owner, (name, end) in list(running.items()):
-            if end == now:
-                done.add(name)
-                del running[owner]
+        now = running[0][0]
+        while running and running[0][0] == now:
+            _, _, name = heappop(running)
+            owner = steps[name]["owner"]
+            busy.remove(owner)
+            offer(owner)
+            for child in followers[name]:
+                remaining[child] -= 1
+                if remaining[child] == 0:
+                    ready(child)
     return dict(minutes=now, tokens=tokens, model_cost=cost,
                 workers=len({s["owner"] for s in steps.values()} - {"lead"}),
                 schedule=schedule)

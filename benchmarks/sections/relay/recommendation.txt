@@ -1,0 +1,5 @@
+Choose solo. Both plans tie at 17 estimated minutes, one minute inside the deadline. Solo uses 3,700 estimated tokens and leaves 700 of the 4,400-token ceiling. The team uses 4,200 and leaves 200. Solo saves 500 tokens and requires no workers.
+
+The single worker slot puts A at minutes 2–9 and B at 9–15. The lead briefs at 0–2, prepares the control at 2–5 and integrates at 15–17. This uses both permitted workers, with the lead additional.
+
+These estimates assume the listed steps cover the required verification. Extra checks, handoffs or retries could exhaust either margin. Rates are missing, so monetary cost is unknown. No paid work is authorized.

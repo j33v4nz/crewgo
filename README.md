@@ -100,11 +100,13 @@ From a linked Codex installation, inspect active lessons and the counts of helpf
 python3 ~/.agents/skills/crewgo/scripts/lessons.py list
 ```
 
-Counts describe recorded replays only. The helper refuses tracked, unignored, linked or malformed storage. You control what is recorded. Keep sensitive content out of lesson text.
+Crewgo reads the five most recently used active lessons by default. Use the command above for the complete active list, or append `--limit 5` for a short view. Counts describe recorded replays only. The helper refuses tracked, unignored, linked or malformed storage. You control what is recorded. Keep sensitive content out of lesson text.
 
 ## Evidence and limitations
 
-[Replay the benchmark](benchmarks/README.md) · [Behavior checks](tests/behavior.md) · [Historical evaluation](RESEARCH.md)
+[Section tests and timings](benchmarks/sections/README.md) · [Three-way work sample](benchmarks/README.md) · [Behavior checks](tests/behavior.md) · [Historical evaluation](RESEARCH.md)
+
+The [section-by-section evaluation](benchmarks/sections/README.md) covers every workflow stage, a live two-worker handoff and an installed replay. The shorter instructions passed 18 of 18 known scenarios in one retest. Results include the earlier miss.
 
 In a first work sample, solo, ordinary delegation and Crewgo each passed all ten checks on two small functions. We found no correctness advantage for those jobs. Choose solo for work that simple. The installer and helper tests run on macOS and Linux. Host selection, live interruption handling and actual usage costs depend on the host and require separate evaluation.
 

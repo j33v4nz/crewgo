@@ -45,6 +45,21 @@ class Lessons(unittest.TestCase):
         self.call("retired")
         self.assertEqual(self.call(), [])
 
+    def test_limited_recall(self):
+        self.call("confirmed")
+        record = self.file.read_text()
+        self.file.write_text(record + record.replace("rates", "ages"))
+        def latest():
+            output = subprocess.check_output(
+                [sys.executable, SCRIPT, "list", "--limit", "1"], cwd=self.root)
+            return [r["trigger"] for r in json.loads(output)]
+        self.assertEqual(latest(), ["ages"])
+        self.call("neutral")
+        self.assertEqual(latest(), ["rates"])
+        self.assertEqual(len(self.call()), 2)
+        self.call("hurt")
+        self.assertEqual(latest(), ["ages"])
+
     def test_unsafe_storage(self):
         self.file.parent.symlink_to(self.root)
         self.call("confirmed", fail=True)
